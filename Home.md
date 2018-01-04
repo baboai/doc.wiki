@@ -4,3 +4,4 @@
 
 # 技术类
 * [高速C/C++编译工具(ccache)](https://github.com/baboai/doc/wiki/%E9%AB%98%E9%80%9FC-C--%E7%BC%96%E8%AF%91%E5%B7%A5%E5%85%B7(ccache))
+* [Google 开源项目风格指南 (中文版)](http://zh-google-styleguide.readthedocs.io/en/latest/)
