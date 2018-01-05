@@ -5,4 +5,5 @@
 # 技术类
 * [高速C/C++编译工具(ccache)](https://github.com/baboai/doc/wiki/%E9%AB%98%E9%80%9FC-C--%E7%BC%96%E8%AF%91%E5%B7%A5%E5%85%B7(ccache))
 * [Google 开源项目风格指南 (中文版)](http://zh-google-styleguide.readthedocs.io/en/latest/)
-* [ubuntu 产生core的相关设置]()
+* [ubuntu 产生core的相关设置](https://github.com/baboai/doc/wiki/ubuntu-%E4%BA%A7%E7%94%9Fcore%E7%9A%84%E7%9B%B8%E5%85%B3%E8%AE%BE%E7%BD%AE)
+* [qnx产生coredump的相关设置](http://www.qnx.com/developers/docs/6.3.0SP3/neutrino/utilities/d/dumper.html)
