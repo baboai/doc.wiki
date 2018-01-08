@@ -7,3 +7,6 @@
 * [Google 开源项目风格指南 (中文版)](http://zh-google-styleguide.readthedocs.io/en/latest/)
 * [ubuntu 产生core的相关设置](https://github.com/baboai/doc/wiki/ubuntu-%E4%BA%A7%E7%94%9Fcore%E7%9A%84%E7%9B%B8%E5%85%B3%E8%AE%BE%E7%BD%AE)
 * [qnx产生coredump的相关设置](http://www.qnx.com/developers/docs/6.3.0SP3/neutrino/utilities/d/dumper.html)
+
+# 测试类
+* [缺陷状态](https://github.com/baboai/doc/wiki/%E7%BC%BA%E9%99%B7%E7%8A%B6%E6%80%81)
