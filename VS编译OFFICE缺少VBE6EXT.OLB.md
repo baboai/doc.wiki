@@ -1,5 +1,5 @@
 ### 问题描述：
-VS编译带Excel功能的代码里，出现以下错误：
+VS编译带Office功能的代码里，出现以下错误：
 C:\Program Files\Common Files\Microsoft Shared\VBA\VBA7.1\VBE6EXT.OLB”: No such file or directory
 
 ### 解法：
