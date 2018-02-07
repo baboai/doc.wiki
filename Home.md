@@ -1,7 +1,7 @@
 # 技术问题类
 * [VS2015的调试器怎么看到自定义vector内部的所有元素?](https://github.com/baboai/doc/wiki/VS2015%E7%9A%84%E8%B0%83%E8%AF%95%E5%99%A8%E6%80%8E%E4%B9%88%E7%9C%8B%E5%88%B0%E8%87%AA%E5%AE%9A%E4%B9%89vector%E5%86%85%E9%83%A8%E7%9A%84%E6%89%80%E6%9C%89%E5%85%83%E7%B4%A0%3F)
 * [vs2012未能正确加载项目](https://github.com/baboai/doc/wiki/vs2012%E6%9C%AA%E8%83%BD%E6%AD%A3%E7%A1%AE%E5%8A%A0%E8%BD%BD%E9%A1%B9%E7%9B%AE)
-* [VS编译OFFICE缺少VBE6EXT.OLB](https://github.com/baboai/doc/wiki/C:%5CProgram-Files%5CCommon-Files%5CMicrosoft-Shared%5CVBA%5CVBA7.1%5CVBE6EXT.OLB%E2%80%9D:-No-such-file-or-directory)
+* [VS编译OFFICE缺少VBE6EXT.OLB](https://github.com/baboai/doc/wiki/VS%E7%BC%96%E8%AF%91OFFICE%E7%BC%BA%E5%B0%91VBE6EXT.OLB)
 
 # 技术类
 * [高速C/C++编译工具(ccache)](https://github.com/baboai/doc/wiki/%E9%AB%98%E9%80%9FC-C--%E7%BC%96%E8%AF%91%E5%B7%A5%E5%85%B7(ccache))
