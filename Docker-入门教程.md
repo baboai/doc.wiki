@@ -143,7 +143,7 @@ sudo docker stop hello-world
 ```
 
 
-## 私有仓库搭建
+## 三、私有仓库搭建
 和Mavan的管理一样，Dockers不仅提供了一个中央仓库，同时也允许我们使用registry搭建本地私有仓库。
 使用私有仓库有许多优点：
 1. 节省网络带宽，针对于每个镜像不用每个人都去中央仓库上面去下载，只需要从私有仓库中下载即可；
@@ -152,7 +152,7 @@ sudo docker stop hello-world
 ### 环境准备
 环境：两个装有Docker的Ubuntu虚拟机
 虚拟机一：192.168.233.128 用户开发机，称为client
-虚拟机二：192.168.233.132 用作私有仓库，称为server
+虚拟机二：192.168.233.136 用作私有仓库，称为server
 
 >注：
 问题：解决两个虚拟机网络适配器都为NAT模式，其中一台无法上网的情况
@@ -173,7 +173,7 @@ sudo docker pull registry
 ```bash
 sudo docker run -d -p 5000:5000 --restart=always -v /opt/registry_data:/tmp/registry --name registry registry
 ```
-可以看到我们启动了一个容器，地址为：192.168.233.132:5000。
+可以看到我们启动了一个容器，地址为：192.168.233.136:5000。
 
 - 设置http访问
 因为Docker从1.3.X之后，与docker registry交互默认使用的是https，然而此处搭建的私有仓库只提供http服务，所以当与私有仓库交互时就会报上面的错误。为了解决这个问题需要在启动docker server时增加启动参数为默认使用http访问。修改docker启动配置文件
@@ -182,7 +182,7 @@ sudo mkdir -p /etc/docker
 sudo tee /etc/docker/daemon.json <<-'EOF'
 {
   "registry-mirrors": ["https://skes4aov.mirror.aliyuncs.com"],
-  "insecure-registries": ["192.168.233.132:5000"]
+  "insecure-registries": ["192.168.233.136:5000"]
 }
 EOF
 sudo systemctl daemon-reload
@@ -191,22 +191,22 @@ sudo systemctl restart docker
 ### 操作私有仓库
 - 查看仓库
 ```bash
-$ curl http://192.168.18.162:5000/v2/_catalog
+$ curl http://192.168.233.136:5000/v2/_catalog
 {"repositories":["xxx-centos7.5.1804","xxx-centos7.5.1804-v1.0"]}
 ```
 - 查看镜像标签
 ```bash
-$ curl http://192.168.18.162:5000/v2/xxx-centos7.5.1804/tags/list
+$ curl http://192.168.233.136:5000/v2/xxx-centos7.5.1804/tags/list
 {"name":"xxx-centos7.5.1804","tags":["1.0"]}
 ```
 - 下载镜像
 ```bash
-$ sudo docker tag youx-centos7.5.1804:1.0 192.168.18.162:5000/youx-centos7.5.1804:1.0
-$ sudo docker pull 192.168.18.162:5000/youx-centos7.5.1804:1.0
+$ sudo docker tag youx-centos7.5.1804:1.0 192.168.233.136:5000/youx-centos7.5.1804:1.0
+$ sudo docker pull 192.168.233.136:5000/youx-centos7.5.1804:1.0
 ```
 - 上传镜像
 ```bash
-$ sudo docker push 192.168.18.162:5000/youx-centos7.5.1804:1.0
+$ sudo docker push 192.168.233.136:5000/youx-centos7.5.1804:1.0
 ```
 - 删除镜像
 本地镜像如何删除，正常是不提供删除功能的，所以使用第三方的插件来进行删除
@@ -216,7 +216,83 @@ $ sudo chmod a+x /usr/local/bin/delete_docker_registry_image
 ```
 通常需要设置registry存储路径。然后，即可执行删除镜像
 ```bash
-$ delete_docker_registry_image --image 192.168.18.162:5000/youx-centos7.5.1804:1.0
+$ delete_docker_registry_image --image 192.168.233.136:5000/youx-centos7.5.1804:1.0
 ```
  
+## 四、定制镜像
+我们知道，要创建一个Docker容器，要先有Docker镜像，Docker镜像怎么创建的呢，一般有两种创建方式： 
+1. 根据基础镜像，生成新镜像 
+2. 使用Dockerfile生成镜像
 
+### 1. 手动修改容器镜像
+1. 下载镜像
+```bash
+$ sudo docker pull ubuntu:16.04
+```
+2. 启动容器
+```bash
+$ sudo docker run -it -d --name ubuntu_modify ubuntu:16.04
+d72250ecaa5e3e36226a1edd749f494d9f00eddc4143c81ac3565aa4e551791a
+```
+3. 修改镜像
+```bash
+$ sudo docker exec -it ubuntu_modify /bin/bash
+# touch /test.txt
+# exit
+$ sudo docker diff d722
+A /test.txt
+```
+4. 创建新镜像
+```bash
+$ sudo docker commit -a "myname" -m "touch /test.txt" ubuntu_modify 192.168.233.136:5000/ubuntu:test
+$ sudo docker images
+REPOSITORY                     TAG                 IMAGE ID            CREATED             SIZE
+192.168.233.136:5000/ubuntu    test                863a3f18b512        11 seconds ago      116MB
+ubuntu                         16.04               4a689991aa24        2 weeks ago         116MB
+```
+5. 提交到私有仓库
+```bash
+$ sudo docker push 192.168.233.136:5000/ubuntu:test
+$ curl http://192.168.233.136:5000/v2/_catalog
+{"repositories":["ubuntu"]}
+$ curl http://192.168.233.136:5000/v2/ubuntu/tags/list
+{"name":"ubuntu","tags":["test"]}
+```
+
+### 2. 利用Dockerfile文件
+我的认为它就像ansible的playbook一样。Dockerfile包含创建镜像所需要的全部指令。基于在Dockerfile中的指令，我们可以使用Docker build命令来创建镜像。通过减少镜像和容器的创建过程来简化部署。
+1. 创建Dockerfile文件
+```bash
+$ sudo mkdir -p /opt/docker/dockerfile
+$ sudo touch /opt/docker/dockerfile/Dockerfile
+$ sudo tee /opt/docker/dockerfile/Dockerfile <<-'EOF'
+FROM ubuntu:16.04
+MAINTAINER myname, myname@email.com
+RUN touch /test.txt \
+    && ls
+EOF
+```
+>文件解释：
+FROM： 必不可少的命令，从某个镜像作为基。如 FROM <image_name> ，或者 FROM <image_name>:<tag>. 如果不加tag，默认为latest。先从本地镜像仓库去搜索基镜像，如过本地没有，在去网上docker registry去寻找。
+MAINTAINER：标明该Dockerfile作者及联系方式，可忽略不写
+RUN：建立新的镜像时，可以执行在系统里的命令，如安装特定的软件以及设置环境变量。
+ENV：设置系统环境变量（注意：写在/etc/profile里的命令在dockerfile这里会不生效，所以为改成ENV的方式）
+EXPOSE：开放容器内的端口，但不和宿主机进行映射。方便在宿主机上进行开发测试。（如需映射到宿主机端口，可在运行容器时使用 -p host_port:container_port）
+CMD：设置执行的命令，经常用于容器启动时指定的某个操作。如执行自定义脚本服务，或者是执行系统命令。CMD 只能存在一条，如在Dockerfile中有多条CMD的话，只有最后一条CMD生效！
+2. 创建镜像
+```bash
+$ sudo docker build -f /opt/docker/dockerfile/Dockerfile -t 192.168.233.136:5000/ubuntu:test2 /opt/docker/dockerfile
+$ sudo docker images
+REPOSITORY                     TAG                 IMAGE ID            CREATED             SIZE
+192.168.233.136:5000/ubuntu    test2               a25db59b1d52        23 seconds ago      116MB
+192.168.233.136:5000/ubuntu    test                863a3f18b512        11 seconds ago      116MB
+ubuntu                         16.04               4a689991aa24        2 weeks ago         116MB
+```
+3. 提交到私有仓库
+```bash
+$ sudo docker push 192.168.233.136:5000/ubuntu:test2
+$ curl http://192.168.233.136:5000/v2/_catalog
+{"repositories":["ubuntu"]}
+$ curl http://192.168.233.136:5000/v2/ubuntu/tags/list
+{"name":"ubuntu","tags":["test", "test2"]}
+```
