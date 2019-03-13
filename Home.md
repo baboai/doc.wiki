@@ -15,3 +15,6 @@
 * [缺陷状态](https://github.com/baboai/doc/wiki/%E7%BC%BA%E9%99%B7%E7%8A%B6%E6%80%81)
 
 # [常用工具](https://github.com/baboai/doc/wiki/%E5%B8%B8%E7%94%A8%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85%E8%AF%B4%E6%98%8E)
+
+# 面试
+* [面试内容](https://github.com/baboai/doc/wiki/%E9%9D%A2%E8%AF%95%E5%86%85%E5%AE%B9)
